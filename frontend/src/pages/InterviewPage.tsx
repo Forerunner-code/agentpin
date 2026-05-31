@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import * as api from '../services/api'
 import type { Question } from '../types'
@@ -10,6 +10,8 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
   const [stage, setStage] = useState<Stage>('input')
   const [error, setError] = useState('')
   const { getRequestSettings, getActiveModelLabel } = useModelSettings()
+  const jdFileRef = useRef<HTMLInputElement>(null)
+  const resumeFileRef = useRef<HTMLInputElement>(null)
 
   // JD 输入
   const [jdText, setJdText] = useState('')
@@ -39,7 +41,7 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
       const data = await api.uploadJd(file)
       setJdText(data.content)
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setJdUploading(false)
     }
@@ -55,7 +57,7 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
       const data = await api.uploadResume(file)
       setResumeText(data.content)
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setResumeUploading(false)
     }
@@ -80,7 +82,7 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
       setAnswers({})
       setStage('answering')
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
       setStage('input')
     }
   }
@@ -103,7 +105,7 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
       setGrading(data.grading)
       setStage('done')
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
       setStage('answering')
     }
   }
@@ -117,6 +119,8 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
     setAnswers({})
     setGrading('')
     setError('')
+    if (jdFileRef.current) jdFileRef.current.value = ''
+    if (resumeFileRef.current) resumeFileRef.current.value = ''
   }
 
   const allAnswered = questions.length > 0 && questions.every((q) => (answers[q.index] || '').trim())
@@ -150,7 +154,14 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
             {/* 粘贴文本 */}
             <textarea
               className="w-full h-40 p-4 border border-stone-300 rounded-xl resize-y text-sm focus:ring-2 focus:ring-accent-300/50 focus:border-transparent outline-none transition-all duration-300"
-              placeholder="在此粘贴岗位 JD 描述...&#10;&#10;例如：&#10;招聘岗位：前端开发工程师&#10;岗位要求：&#10;1. 熟练掌握 React / TypeScript&#10;2. 有 3 年以上前端开发经验&#10;3. 熟悉前端性能优化..."
+              placeholder={`在此粘贴岗位 JD 描述...
+
+例如：
+招聘岗位：前端开发工程师
+岗位要求：
+1. 熟练掌握 React / TypeScript
+2. 有 3 年以上前端开发经验
+3. 熟悉前端性能优化...`}
               value={jdText}
               onChange={(e) => setJdText(e.target.value)}
             />
@@ -160,7 +171,7 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
               <span className="text-sm text-stone-400">或者上传 JD 文件：</span>
               <label className="px-4 py-2 bg-stone-100 rounded-lg text-sm cursor-pointer hover:bg-stone-200 transition-all duration-300">
                 {jdUploading ? '上传中...' : '📁 选择文件'}
-                <input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleJdUpload} />
+                <input type="file" ref={jdFileRef} accept=".pdf,.doc,.docx" className="hidden" onChange={handleJdUpload} />
               </label>
               {jdText && (
                 <span className="text-xs text-green-600">✅ 已加载 {jdText.length} 字</span>
@@ -174,7 +185,7 @@ export default function InterviewPage({ disabled = false }: { disabled?: boolean
             <p className="text-sm text-stone-400">上传简历后，AI 会针对你的项目经历出更精准的追问</p>
             <label className="inline-block px-4 py-2 bg-stone-100 rounded-lg text-sm cursor-pointer hover:bg-stone-200 transition-all duration-300">
               {resumeUploading ? '上传中...' : '📁 上传简历'}
-              <input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleResumeUpload} />
+              <input type="file" ref={resumeFileRef} accept=".pdf,.doc,.docx" className="hidden" onChange={handleResumeUpload} />
             </label>
             {resumeText && (
               <p className="text-xs text-green-600">✅ 简历已加载 ({resumeText.length} 字)</p>

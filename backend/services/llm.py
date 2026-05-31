@@ -49,7 +49,7 @@ async def chat(
             "或在页面右上角切换到「自定义 API Key」模式并填入你的密钥。"
         )
 
-    url = f"{base}/chat/completions"
+    url = f"{base.rstrip('/')}/chat/completions"
     async with httpx.AsyncClient(timeout=120) as client:
         try:
             resp = await client.post(
@@ -81,7 +81,16 @@ async def chat(
         except httpx.RequestError as e:
             raise Exception(f"[{mdl}] 无法连接 {url}: {e}")
         data = resp.json()
-        return data["choices"][0]["message"]["content"]
+        choices = data.get("choices")
+        if not choices or not isinstance(choices, list):
+            raise Exception(f"[{mdl}] 响应缺少 choices 字段: {str(data)[:200]}")
+        message = choices[0].get("message") if len(choices) > 0 else None
+        if not message or not isinstance(message, dict):
+            raise Exception(f"[{mdl}] 响应 choices[0].message 无效: {str(choices[0])[:200]}")
+        content = message.get("content")
+        if not content:
+            raise Exception(f"[{mdl}] 响应 content 为空")
+        return content
 
 
 # ──────────────────── 三个 Agent ────────────────────

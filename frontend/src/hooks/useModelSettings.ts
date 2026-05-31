@@ -66,7 +66,7 @@ export function useModelSettings() {
   const isConfigured =
     settings.mode === 'custom'
       ? !!(settings.api_key.trim() && settings.api_base.trim() && settings.model.trim())
-      : (configStatus?.configured ?? true)
+      : (configStatus?.configured ?? false)
 
   const persist = useCallback((next: ModelSettings) => {
     saveAndNotify(next)
@@ -83,13 +83,12 @@ export function useModelSettings() {
 
   /** 获取发送给后端的 model_settings。自定义模式配置不完整时返回 null */
   const getRequestSettings = useCallback((): Record<string, string> | null => {
-    const current = load()
-    if (current.mode === 'default') return {}
-    if (!current.api_key.trim() || !current.api_base.trim() || !current.model.trim()) return null
+    if (settings.mode === 'default') return {}
+    if (!settings.api_key.trim() || !settings.api_base.trim() || !settings.model.trim()) return null
     return {
-      api_key: current.api_key,
-      api_base: current.api_base,
-      model: current.model,
+      api_key: settings.api_key,
+      api_base: settings.api_base,
+      model: settings.model,
     }
   }, [settings])
 

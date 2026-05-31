@@ -1,6 +1,7 @@
 """将优化后的简历导出为 PDF"""
 
 import io
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -19,7 +20,6 @@ _FONT_PATHS = [
 _font_name = None
 for fp in _FONT_PATHS:
     try:
-        import os
         if os.path.exists(fp):
             pdfmetrics.registerFont(TTFont("CJK", fp))
             _font_name = "CJK"
@@ -85,9 +85,9 @@ def generate_resume_pdf(markdown_text: str) -> bytes:
             story.append(Spacer(1, 6))
             continue
 
-        # 姓名标题行（第一行）
-        if stripped.startswith("【") and "】" in stripped:
-            # 简历正文开始，略过分隔标记
+        # 跳过 AI 生成的标题行（【🔍 简历诊断报告】、【✨ 优化版简历】等）
+        _skip_headers = {"【🔍 简历诊断报告】", "【✨ 优化版简历】", "【📋 原始简历】"}
+        if stripped in _skip_headers:
             continue
 
         # 分隔线

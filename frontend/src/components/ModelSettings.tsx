@@ -33,7 +33,7 @@ export default function ModelSettingsPanel() {
         setManualModel(settings.model)
       }
     }
-  }, [open])
+  }, [open, config, settings])
 
   const handleConfirm = () => {
     const finalModel = draft.model === '__other__' ? manualModel.trim() : draft.model

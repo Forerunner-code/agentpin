@@ -25,6 +25,7 @@ export interface ConfigStatus {
 
 export async function fetchConfigStatus(): Promise<ConfigStatus> {
   const res = await fetch(`${BASE}/config/status`)
+  if (!res.ok) throw new Error(`配置状态查询失败: ${res.status}`)
   return res.json()
 }
 

@@ -15,12 +15,15 @@ async def generate_questions(data: dict):
     """根据 JD 和简历生成面试题"""
     jd_text = data.get("jd_text", "").strip()
     resume_text = data.get("resume_text", "").strip()
-    count = int(data.get("count", 5))
+    try:
+        count = int(data.get("count", 5))
+    except (ValueError, TypeError):
+        raise HTTPException(400, "题量必须是整数")
+    if count < 1 or count > 20:
+        raise HTTPException(400, "题量应在 1-20 之间")
 
     if not jd_text:
         raise HTTPException(400, "岗位 JD 不能为空")
-    if count < 1 or count > 20:
-        raise HTTPException(400, "题量应在 1-20 之间")
 
     model_settings = data.get("model_settings", {}) or {}
 
@@ -117,7 +120,7 @@ def _parse_questions_json(raw: str) -> list[dict]:
             pass
 
     # 尝试提取 [ ... ]
-    m = re.search(r"\[[\s\S]*\]", raw)
+    m = re.search(r"\[[\s\S]*?\]", raw)
     if m:
         try:
             return json.loads(m.group())

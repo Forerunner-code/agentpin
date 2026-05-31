@@ -28,7 +28,7 @@ export default function ResumePage({ disabled = false }: { disabled?: boolean })
       setRawContent(data.content)
       setStage('parsed')
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setUploading(false)
     }
@@ -48,7 +48,7 @@ export default function ResumePage({ disabled = false }: { disabled?: boolean })
       setAnalysis(data.analysis)
       setStage('done')
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
       setStage('parsed')
     }
   }
@@ -69,7 +69,7 @@ export default function ResumePage({ disabled = false }: { disabled?: boolean })
       a.click()
       URL.revokeObjectURL(url)
     } catch (err: any) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : String(err))
     }
   }
 
