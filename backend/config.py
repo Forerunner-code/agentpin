@@ -29,10 +29,13 @@ def is_configured() -> bool:
 def get_config_status() -> dict:
     """返回完整的配置状态（供前端 /api/config/status 使用）"""
     key = LLM_API_KEY.strip()
-    if not key:
+    if not is_configured():
+        reason = "服务端未配置 API Key，请在 backend/.env 中设置 LLM_API_KEY"
+        if key:
+            reason = "服务端 API Key 仍是占位符，请在 backend/.env 中替换为真实密钥"
         return {
             "configured": False,
-            "reason": "服务端未配置 API Key，请在 backend/.env 中设置 LLM_API_KEY",
+            "reason": reason,
             "default_model": LLM_MODEL,
             "default_api_base": LLM_API_BASE,
         }
